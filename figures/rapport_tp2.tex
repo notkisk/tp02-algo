@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\geometry{margin=2.5cm}
+\sisetup{output-exponent-marker=\text{e}}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red!70!black},
+  showstringspaces=false,
+  frame=single,
+  breaklines=true
+}
+
+\title{TP 2 -- Experimental Study of Basic Sorting Algorithms}
+\author{Name Surname \\
+  \small Department of Computer Science}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+The objective of this practical assignment is to experimentally study the behavior of several basic sorting algorithms:
+\begin{itemize}
+  \item selection sort;
+  \item bubble sort;
+  \item insertion sort (swap variant);
+  \item insertion sort (shift variant).
+\end{itemize}
+
+For each algorithm, we measure:
+\begin{itemize}
+  \item the number of element comparisons;
+  \item the number of data movements (writes into the array);
+  \item the CPU execution time.
+\end{itemize}
+
+We then analyze the impact of the initial arrangement of the data: random arrays, already sorted in ascending order, and sorted in descending order.
+
+\section{Methodology}
+
+\subsection{Datasets}
+
+For each size $n \in \{1000, 2000, 5000, 10000\}$ we generate three types of arrays:
+
+\begin{itemize}
+  \item \textbf{Random:} integer values generated pseudo-randomly within a certain range;
+  \item \textbf{Sorted ascending:} array containing integers from $0$ to $n-1$ in increasing order;
+  \item \textbf{Sorted descending:} same values as above but in strictly decreasing order.
+\end{itemize}
+
+To reduce randomness effects, each configuration (algorithm, array type, size $n$) is executed multiple independent times (10 runs here). The values shown in the graphs correspond to the \emph{average} over these runs.
+
+\subsection{Measurements}
+
+Each algorithm was instrumented to count:
+
+\begin{itemize}
+  \item the number of comparisons between two array values;
+  \item the number of movements (assignments inside the array);
+  \item the CPU execution time using a high-resolution timer.
+\end{itemize}
+
+All experiments were performed using a Python program (see code extract in Appendix).
+
+\section{Experimental Results}
+
+In this section, several graphs summarizing the obtained results are presented.  
+The curves show the evolution of the average measurements (comparisons, movements, and time) as a function of the array size $n$, for each algorithm and for each initial distribution of the data.
+
+\subsection{Random arrays}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/comparisons_aleatoire.png}
+  \caption{Average number of comparisons as a function of $n$ (random arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/moves_aleatoire.png}
+  \caption{Average number of movements as a function of $n$ (random arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/time_aleatoire.png}
+  \caption{Average CPU time as a function of $n$ (random arrays).}
+\end{figure}
+
+\clearpage
+
+\subsection{Already sorted arrays (ascending)}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/comparisons_trie_croissant.png}
+  \caption{Average number of comparisons as a function of $n$ (ascending sorted arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/moves_trie_croissant.png}
+  \caption{Average number of movements as a function of $n$ (ascending sorted arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/time_trie_croissant.png}
+  \caption{Average CPU time as a function of $n$ (ascending sorted arrays).}
+\end{figure}
+
+\clearpage
+
+\subsection{Descending sorted arrays}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/comparisons_trie_decroissant.png}
+  \caption{Average number of comparisons as a function of $n$ (descending sorted arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/moves_trie_decroissant.png}
+  \caption{Average number of movements as a function of $n$ (descending sorted arrays).}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/time_trie_decroissant.png}
+  \caption{Average CPU time as a function of $n$ (descending sorted arrays).}
+\end{figure}
+
+\clearpage
+
+\section{Analysis and Observations}
+
+\subsection{Experimental complexity vs. theory}
+
+In general, the curves for comparisons and movements grow quadratically with $n$, which is consistent with the theoretical $O(n^2)$ complexity of these basic sorting algorithms.
+
+\begin{itemize}
+  \item \textbf{Selection sort:} the number of comparisons is almost independent of the initial ordering and follows approximately $\frac{n(n - 1)}{2}$. However, the number of movements remains low (at most $O(n)$) because at most one swap is performed per outer loop iteration.
+  \item \textbf{Bubble sort:} the number of comparisons is $O(n^2)$ on average and in the worst case. Thanks to the early-exit optimization, for an already sorted array, bubble sort terminates after a single pass and performs far fewer comparisons.
+  \item \textbf{Insertion sort (swap variant):} behaves similarly to bubble sort, but generates more movements (each insertion may require multiple swaps).
+  \item \textbf{Insertion sort (shift variant):} minimizes write operations: instead of performing multiple swaps, it shifts larger elements to the right and inserts the key in one step. Therefore, it requires fewer movements while keeping the same asymptotic complexity.
+\end{itemize}
+
+\subsection{Effect of initial ordering}
+
+\paragraph{Random arrays}
+All algorithms exhibit $O(n^2)$ behavior for comparisons and movements. In general, insertion sort (shift variant) performs slightly better (fewer movements and often lower CPU time) than the swap variant and bubble sort.
+
+\paragraph{Already sorted arrays}
+\begin{itemize}
+  \item Optimized bubble sort finishes very quickly (almost $O(n)$) because no inversions are found, clearly visible in timing and comparison graphs.
+  \item Insertion sort (especially the shift variant) also becomes very efficient: the array is traversed but almost no elements are moved.
+  \item Selection sort does not benefit from sorted input: it still performs the same full number of comparisons ($O(n^2)$).
+\end{itemize}
+
+\paragraph{Descending sorted arrays}
+\begin{itemize}
+  \item For bubble sort and insertion sort, this is the \emph{worst case}: each element must be moved to the opposite end of the array, increasing both comparisons and movements.
+  \item Selection sort is again largely unaffected: it performs the same number of comparisons regardless of the input.
+  \item The shift variant of insertion sort still performs fewer movements than the swap variant, even in this unfavorable scenario.
+\end{itemize}
+
+\subsection{Overall comparison}
+
+In terms of \textbf{comparisons}, all tested algorithms behave similarly ($O(n^2)$), with a slight advantage for insertion sort in favorable cases (near-sorted data).
+
+In terms of \textbf{movements}, selection sort and insertion sort (shift variant) are generally the most economical:
+\begin{itemize}
+  \item selection sort performs few swaps but many comparisons;
+  \item insertion sort (shift variant) minimizes memory writes, which is useful if write operations are expensive.
+\end{itemize}
+
+Finally, the \textbf{CPU time} results follow the same trends as comparisons and movements, with the shift-based insertion sort being the most practical overall, especially on random or nearly sorted arrays.
+
+\section{Conclusion}
+
+This experimental study confirms the theoretical results on the complexity of simple sorting algorithms:
+
+\begin{itemize}
+  \item all studied algorithms have $O(n^2)$ time complexity in the general case;
+  \item selection sort is simple but does not benefit from already-sorted data and performs many comparisons;
+  \item bubble sort is conceptually easy to implement, and with early exit becomes very efficient for sorted data;
+  \item insertion sort, especially the shift variant, offers the best practical performance among these algorithms, particularly when the data is nearly sorted.
+\end{itemize}
+
+In practice, these algorithms are mainly used for educational purposes or very small datasets, while more advanced algorithms (quicksort, mergesort, etc.) are preferred for large-scale data.
+
+\clearpage
+\appendix
+
+\section{Python Code Extract}
+
+\begin{lstlisting}
+def insertion_sort_shift(arr):
+    a = arr[:]
+    n = len(a)
+    comparisons = 0
+    moves = 0
+
+    for i in range(1, n):
+        key = a[i]
+        j = i - 1
+        while j >= 0:
+            comparisons += 1
+            if a[j] > key:
+                a[j + 1] = a[j]
+                moves += 1
+                j -= 1
+            else:
+                break
+        a[j + 1] = key
+        moves += 1
+
+    return a, comparisons, moves
+\end{lstlisting}
+
+\end{document}
